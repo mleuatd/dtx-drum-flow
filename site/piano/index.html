@@ -4,12 +4,12 @@
 *{box-sizing:border-box}body{margin:0;background:#10131c;color:#fff;font:18px system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:10px}h1{font-size:clamp(24px,4vw,36px);margin:0 0 4px}p{margin:5px 0 12px;color:#e3e7ed}button,select,input{font:inherit}button,select{min-height:48px;background:#242c40;color:white;border:2px solid #8795b1;border-radius:9px;padding:7px 13px;cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible{outline:4px solid #ffdd57;outline-offset:2px}button.primary{background:#d7ff75;color:#10131c;border-color:#d7ff75;font-weight:800}button[aria-pressed=true]{background:#354c74;border-color:#d7ff75}.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.controls label{display:flex;gap:6px;align-items:center}.status{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:800;font-size:22px}.left{color:#70c5ff}.right{color:#c7ff71}.rollwrap{position:relative;touch-action:manipulation;overflow:hidden;border:2px solid #75819b;border-radius:12px;background:#111827}svg{display:block;width:100%;height:auto;max-height:65vh;min-height:240px}input[type=range]{width:100%;min-height:36px;accent-color:#d7ff75}.info{display:flex;gap:20px;flex-wrap:wrap;font-size:20px;font-weight:700}.hint{font-size:16px;color:#ccd4e5}a{color:#a9d6ff} @media(max-width:600px){main{padding:5px}button,select{padding:5px 8px;font-size:16px}.controls{gap:5px}.status{font-size:19px}svg{max-height:none;min-height:0}.info{font-size:17px}}
 .gesture-feedback{position:absolute;top:22%;left:50%;transform:translateX(-50%);padding:12px 20px;border:2px solid #ffdf45;border-radius:12px;background:#10131cf2;color:#fff;font-size:clamp(19px,4vw,32px);font-weight:800;pointer-events:none;white-space:nowrap}.gesture-feedback[hidden]{display:none}
 </style></head><body><main>
-<h1>ピアノ練習 Piano Flow</h1><p>Luna say maybe・超簡易練習版（第31〜38小節）</p>
+<h1>ピアノ練習 Piano Flow</h1><p>音声対応版 v1.3</p><p>Luna say maybe・超簡易練習版（第31〜38小節）</p>
 <div class="controls"><button id="play" class="primary" type="button">▶ 再生</button><button id="reset" type="button">最初から</button><button id="prev" type="button">前の小節</button><button id="next" type="button">次の小節</button>
 <label>速度 <select id="speed"><option value="40">40 BPM</option><option value="60" selected>60 BPM</option><option value="80">80 BPM</option><option value="100">100 BPM</option><option value="123">123 BPM</option></select></label>
 <label>練習 <select id="section"><option value="all">全8小節</option><option value="0">31〜32</option><option value="1">33〜34</option><option value="2">35〜36</option><option value="3">37〜38</option></select></label><button id="loop" type="button" aria-pressed="true">ループ ON</button>
 <label>表示 <select id="hands"><option value="both">両手</option><option value="R">右手のみ</option><option value="L">左手のみ</option></select></label><label>落下表示 <select id="look"><option value="4">4拍先</option><option value="8" selected>8拍先</option><option value="12">12拍先</option></select></label></div>
-<div class="controls"><label>音 <select id="sound"><option value="both">両手</option><option value="R">右手のみ</option><option value="L">左手のみ</option><option value="off">消音</option></select></label><label>音量 <input id="volume" type="range" min="0" max="100" value="65" step="5" style="width:110px" aria-label="ピアノ音量"></label><span id="audioStatus" role="status" class="hint">ピアノ音：再生ボタンで有効</span></div>
+<div class="controls"><label>音 <select id="sound"><option value="both">両手</option><option value="R">右手のみ</option><option value="L">左手のみ</option><option value="off">消音</option></select></label><label>音量 <input id="volume" type="range" min="0" max="100" value="65" step="5" style="width:110px" aria-label="ピアノ音量"></label><button id="testSound" type="button">♪ 音のテスト</button><span id="audioStatus" role="status" class="hint">ピアノ音：再生ボタンで有効</span></div>
 <div class="status"><span id="pos" aria-live="off">第31小節・1拍目</span><span><span class="left">青＝左手</span>　<span class="right">緑＝右手</span></span></div>
 <div class="rollwrap" id="gestureArea"><svg id="roll" viewBox="0 0 840 510" role="img" aria-label="上から音符が落ちるピアノ鍵盤。青は左手、緑は右手、黄色の線で弾く"></svg><div id="gestureFeedback" class="gesture-feedback" role="status" aria-live="polite" hidden></div></div>
 <p class="hint">譜面の左側を2回タップ：1小節戻る　／　右側を2回タップ：1小節進む</p>
@@ -91,6 +91,21 @@ function syncSound(){
  for(const e of [...voices.keys()])if(!wanted.has(e))releaseVoice(e);
  for(const e of wanted)if(!voices.has(e))strike(e);
 }
+$("testSound").onclick=()=>{
+ if(playing)pause();
+ if($("sound").value==="off")$("sound").value="both";
+ if(Number($("volume").value)===0)$("volume").value="65";
+ initAudio();
+ if(!audio)return;
+ const run=()=>{
+ if(audio.state!=="running")return;
+ master.gain.setTargetAtTime(Number($("volume").value)/100*.65,audio.currentTime,.015);
+ const test={p:69,h:"R",d:1};strike(test);
+ $("audioStatus").textContent="テスト音：ラ";
+ setTimeout(()=>releaseVoice(test),650);
+ };
+ if(audio.state==="running")run();else audio.resume().then(run).catch(()=>{$("audioStatus").textContent="音声の再開に失敗"});
+};
 $("volume").oninput=()=>{if(master){master.gain.setTargetAtTime(Number($("volume").value)/100*.65,audio.currentTime,.015)}};
 $("sound").onchange=()=>{if(playing&&$("sound").value!=="off")initAudio();syncSound()};
 function pause(){silence();playing=false;last=null;cancelAnimationFrame(frame);$("play").textContent="▶ 再生"}
