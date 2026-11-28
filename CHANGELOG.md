@@ -1,3 +1,8 @@
+## 2026-11-28 — Piano Flow sound playback
+- Added self-contained Web Audio piano-like synthesis, polyphonic left-hand chords and monophonic right-hand melody synchronized to the falling-note transport. No external audio downloads or original recording.
+- Added sound hand selection, mute and volume. Active notes release on pause and are synchronized after seeking and looping.
+- 12 simulated audio/transport checks passed; actual sound output on physical devices and deployment not yet verified.
+
 ## 2026-11-28 — Piano Flow double-tap navigation
 - Double-tap left/right of the roll to jump back/forward one measure without stopping playback; respect selected section boundaries. Added large feedback, accidental swipe rejection and double-tap zoom suppression on the roll.
 - 11 simulated pointer/control checks passed. Physical device and deployed URL not verified.
