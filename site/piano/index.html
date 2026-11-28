@@ -15,6 +15,7 @@
 <p class="hint">黄色の線に音符が触れたら弾き、音符の上端が線を通るまで伸ばす。左手は4拍保持。再生は4拍の準備時間つき。スペースキーで再生／停止、左右キーで小節移動（操作部にフォーカスがない時）。スマホは横向き推奨。表示専用・採点や音源再生はありません。</p>
 <p class="hint">前のチャットで作成した簡易譜面を使用。原曲の厳密な採譜ではなく、オクターブ・指の位置・和音配置は練習用に設定しています。</p>
 </main><script>
+(()=>{
 "use strict";
 const bars=[{"l":[48,51,56],"r":[[65,67],[70],[65],[70,65]]},{"l":[50,53,58],"r":[[65,67],[70],[65],[70,67]]},{"l":[48,51,55],"r":[[65,67],[70],[65],[70,65]]},{"l":[48,53,56],"r":[[65,67],[70],[65],[67,70]]},{"l":[48,51,56],"r":[[65,67],[70],[65],[70,65]]},{"l":[50,53,58],"r":[[65,67],[70],[65],[70,67]]},{"l":[48,53,56],"r":[[63],[65],[],[67]]},{"l":[50,53,55],"r":[[70],[70,65],[67],[67]]}];
 function build(bars){return bars.flatMap((b,i)=>[...b.l.map(p=>({p,s:i*4,d:4,h:"L"})),...b.r.flatMap((ns,j)=>ns.map((p,k)=>({p,s:i*4+j+k/ns.length,d:1/ns.length,h:"R"})))])}
@@ -53,4 +54,5 @@ $("seek").oninput=()=>{pause();beat=Number($("seek").value);draw()};
 $("hands").onchange=draw;$("look").onchange=draw;
 document.addEventListener("keydown",e=>{if(e.repeat||/BUTTON|SELECT|INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.code==="Space"){e.preventDefault();play()}else if(e.key==="ArrowLeft"){e.preventDefault();step(-1)}else if(e.key==="ArrowRight"){e.preventDefault();step(1)}});
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&playing)pause()});draw();
+})();
 </script></body></html>
