@@ -1,3 +1,7 @@
+## 2026-11-28 — Piano Flow standalone practice page
+- Added `site/piano/index.html`: an independent falling-note practice tool with 8 bars of simplified chart, 4-beat left-hand chords, single-note right-hand melody, speed, seek, 2-bar loops and hand filters. No drum runtime changes. Visual only; pitch register chosen for practice; not a verified transcription.
+- Chart structure checks passed: 8 bars, 32 beats, 24 left-hand notes, 44 right-hand notes, no simultaneous right-hand notes, valid keyboard range.
+
 ## 2026-09-21 — One-image adaptive strike repair pipeline
 - Standardized one-image repair order: CURRENT_STATUS -> source authority -> registration -> active limb chain -> adaptive contact mode -> optional strike expression -> linework cleanup -> fixed-drum composite -> transition -> final decision -> GitHub record.
 - Added REPAIR_PIPELINE_PATTERNS.json with REGISTRATION_FIRST, TIP_OR_SHAFT_CONTACT_ADAPTIVE, LIMB_CHAIN_BEFORE_STICK_EXTENSION, CONTACT_THEN_LINEWORK_CLEANUP, OPTIONAL_STRIKE_EXPRESSION, FIXED_DRUM_COMPOSITE_REQUIRED, TRANSITION_REQUIRED, MINIMUM_CHANGE_WINS and FAILED_METHOD_LEARNING.
