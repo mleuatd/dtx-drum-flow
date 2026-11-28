@@ -4,7 +4,7 @@
 *{box-sizing:border-box}body{margin:0;background:#10131c;color:#fff;font:18px system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:10px}h1{font-size:clamp(24px,4vw,36px);margin:0 0 4px}p{margin:5px 0 12px;color:#e3e7ed}button,select,input{font:inherit}button,select{min-height:48px;background:#242c40;color:white;border:2px solid #8795b1;border-radius:9px;padding:7px 13px;cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible{outline:4px solid #ffdd57;outline-offset:2px}button.primary{background:#d7ff75;color:#10131c;border-color:#d7ff75;font-weight:800}button[aria-pressed=true]{background:#354c74;border-color:#d7ff75}.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.controls label{display:flex;gap:6px;align-items:center}.status{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:800;font-size:22px}.left{color:#70c5ff}.right{color:#c7ff71}.rollwrap{position:relative;touch-action:manipulation;overflow:hidden;border:2px solid #75819b;border-radius:12px;background:#111827}svg{display:block;width:100%;height:auto;max-height:65vh;min-height:240px}input[type=range]{width:100%;min-height:36px;accent-color:#d7ff75}.info{display:flex;gap:20px;flex-wrap:wrap;font-size:20px;font-weight:700}.hint{font-size:16px;color:#ccd4e5}a{color:#a9d6ff} @media(max-width:600px){main{padding:5px}button,select{padding:5px 8px;font-size:16px}.controls{gap:5px}.status{font-size:19px}svg{max-height:none;min-height:0}.info{font-size:17px}}
 .gesture-feedback{position:absolute;top:22%;left:50%;transform:translateX(-50%);padding:12px 20px;border:2px solid #ffdf45;border-radius:12px;background:#10131cf2;color:#fff;font-size:clamp(19px,4vw,32px);font-weight:800;pointer-events:none;white-space:nowrap}.gesture-feedback[hidden]{display:none}
 </style></head><body><main>
-<h1>ピアノ練習 Piano Flow</h1><p>音声対応版 v1.3</p><p>Luna say maybe・超簡易練習版（第31〜38小節）</p>
+<h1>ピアノ練習 Piano Flow</h1><p>実録ピアノ音源版 v1.4</p><p>Luna say maybe・超簡易練習版（第31〜38小節）</p>
 <div class="controls"><button id="play" class="primary" type="button">▶ 再生</button><button id="reset" type="button">最初から</button><button id="prev" type="button">前の小節</button><button id="next" type="button">次の小節</button>
 <label>速度 <select id="speed"><option value="40">40 BPM</option><option value="60" selected>60 BPM</option><option value="80">80 BPM</option><option value="100">100 BPM</option><option value="123">123 BPM</option></select></label>
 <label>練習 <select id="section"><option value="all">全8小節</option><option value="0">31〜32</option><option value="1">33〜34</option><option value="2">35〜36</option><option value="3">37〜38</option></select></label><button id="loop" type="button" aria-pressed="true">ループ ON</button>
@@ -15,8 +15,8 @@
 <p class="hint">譜面の左側を2回タップ：1小節戻る　／　右側を2回タップ：1小節進む</p>
 <label for="seek">練習位置</label><input id="seek" type="range" min="0" max="32" step="0.25" value="0">
 <div class="info"><span class="left" id="leftNow">左手：—</span><span class="right" id="rightNow">右手：—</span></div>
-<p class="hint">黄色の線に音符が触れたら弾き、音符の上端が線を通るまで伸ばす。左手は4拍保持。再生は4拍の準備時間つき。スペースキーで再生／停止、左右キーで小節移動（操作部にフォーカスがない時）。スマホは横向き推奨。簡易ピアノ音が譜面と同時に鳴ります。音量と左右の手の消音を変更できます。演奏採点はありません。</p>
-<p class="hint">前のチャットで作成した簡易譜面を使用。原曲の厳密な採譜ではなく、オクターブ・指の位置・和音配置は練習用に設定しています。</p>
+<p class="hint">黄色の線に音符が触れたら弾き、音符の上端が線を通るまで伸ばす。左手は4拍保持。再生は4拍の準備時間つき。スペースキーで再生／停止、左右キーで小節移動（操作部にフォーカスがない時）。スマホは横向き推奨。録音されたグランドピアノの音が譜面と同時に鳴ります。初回は音源を読み込んでから再生します。音量と左右の手の消音を変更できます。演奏採点はありません。</p>
+<p class="hint">音源：Salamander Grand Piano / Alexander Holm（<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>）、<a href="https://github.com/Tonejs/audio/tree/master/salamander">Tone.js 配布MP3</a>。8音を使用し、音程を調整して再生。<br>前のチャットで作成した簡易譜面を使用。原曲の厳密な採譜ではなく、オクターブ・指の位置・和音配置は練習用に設定しています。</p>
 </main><script>
 (()=>{
 "use strict";
@@ -45,24 +45,40 @@ label(b.h==="L"?"左手・低音":"右手・主旋律",b.x+b.w/2,13,19,color,gro
 el("line",{x1:b.x,x2:b.x+b.w,y1:hit,y2:hit,stroke:"#ffdf45","stroke-width":5},group)}
 let shown=Math.min(Math.max(start,beat),end-.001);$("pos").textContent=beat<start?"準備 "+Math.ceil(start-beat)+" 拍":"第"+(31+Math.floor(shown/4))+"小節・"+(1+Math.floor(shown%4))+"拍目";
 $("seek").value=Math.max(start,Math.min(end,beat));for(const [h,id,txt] of [["L","leftNow","左手"],["R","rightNow","右手"]]){$(id).textContent=txt+"："+(active.filter(e=>e.h===h).map(e=>noteName(e.p)).join("・")||"—")}}
-// Self-contained synthesized piano: no network, samples, or original recording.
-let audio=null,master=null,audioRequest=0;
-const voices=new Map();
-function initAudio(){
+// Recorded piano samples, hosted with this page. No external requests or oscillator fallback.
+const sampleFiles=[[48,"C3"],[51,"Ds3"],[54,"Fs3"],[57,"A3"],[60,"C4"],[63,"Ds4"],[66,"Fs4"],[69,"A4"]];
+let audio=null,master=null,samplePromise=null,pendingPlay=false,transportToken=0;
+const buffers=new Map(), voices=new Map();
+function loadSamples(){
+ if(buffers.size===sampleFiles.length)return Promise.resolve();
+ if(!samplePromise){
+  $("audioStatus").textContent="実録ピアノ音源を読み込み中…";
+  samplePromise=Promise.all(sampleFiles.map(async ([p,n])=>{
+   if(buffers.has(p))return;
+   const response=await fetch("./samples/"+n+".mp3");
+   if(!response.ok)throw Error(n+" HTTP "+response.status);
+   const bytes=await response.arrayBuffer();
+   const decoded=await audio.decodeAudioData(bytes);
+   if(!decoded||!decoded.duration)throw Error(n+" decode failed");
+   buffers.set(p,decoded);
+  })).then(()=>{$("audioStatus").textContent="実録ピアノ音源：準備完了";}).finally(()=>{samplePromise=null});
+ }
+ return samplePromise;
+}
+async function initAudio(){
  if(!audio){
   const Audio=window.AudioContext||window.webkitAudioContext;
-  if(!Audio){$("audioStatus").textContent="このブラウザは音声非対応";return}
-  try{audio=new Audio();master=audio.createGain();master.gain.value=Number($("volume").value)/100*.65;master.connect(audio.destination)}
-  catch(err){audio=null;master=null;$("audioStatus").textContent="音声初期化に失敗";return}
+  if(!Audio)throw Error("このブラウザは音声非対応");
+  audio=new Audio();master=audio.createGain();master.gain.value=Number($("volume").value)/100*.85;master.connect(audio.destination);
  }
- const token=++audioRequest;
- const ready=()=>{if(token!==audioRequest)return;$("audioStatus").textContent="ピアノ音：利用可能";if(playing)syncSound()};
- if(audio.state==="running"){ready();return}
- audio.resume().then(ready).catch(()=>{if(token===audioRequest)$("audioStatus").textContent="音が出ない場合は再生を押し直してください"});
+ // resume must be initiated from the original button gesture before fetching.
+ await Promise.all([audio.state==="running"?Promise.resolve():audio.resume(),loadSamples()]);
+ if(audio.state!=="running")throw Error("ブラウザが音声再生を許可していません");
 }
+function reportAudio(err){$("audioStatus").textContent="音声エラー："+(err.message||String(err))+"。音のテストで再試行できます。"}
 function releaseVoice(e,instant=false){
  const v=voices.get(e);if(!v)return;voices.delete(e);
- const t=audio.currentTime,r=instant?.025:.09;
+ const t=audio.currentTime,r=instant?.025:.12;
  if(typeof v.g.gain.cancelAndHoldAtTime==="function")v.g.gain.cancelAndHoldAtTime(t);
  else{const level=v.g.gain.value;v.g.gain.cancelScheduledValues(t);v.g.gain.setValueAtTime(Math.max(.0001,level),t)}
  v.g.gain.linearRampToValueAtTime(0,t+r);
@@ -70,47 +86,46 @@ function releaseVoice(e,instant=false){
 }
 function silence(){for(const e of [...voices.keys()])releaseVoice(e,true)}
 function strike(e){
- const t=audio.currentTime,f=440*Math.pow(2,(e.p-69)/12),g=audio.createGain(),os=[];
- g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(e.h==="R"?.19:.105,t+.008);
- g.gain.exponentialRampToValueAtTime(e.h==="R"?.075:.043,t+.27);
- g.gain.exponentialRampToValueAtTime(.004,t+Math.max(1.5,e.d*60/Number($("speed").value)));
- g.connect(master);
- const partials=[[1,.72,1.8],[2.001,.24,.55],[3.004,.11,.28],[4.01,.06,.13],[5.02,.025,.08]];
- for(const [ratio,amp,decay] of partials){
-  const o=audio.createOscillator(),a=audio.createGain();o.type="sine";o.frequency.value=f*ratio;
-  a.gain.setValueAtTime(amp,t);a.gain.exponentialRampToValueAtTime(Math.max(.0001,amp*.06),t+decay);
-  o.connect(a);a.connect(g);o.start(t);o.onended=()=>{o.disconnect();a.disconnect();if(os.every(x=>x.done))g.disconnect()};os.push(o);
-  const old=o.onended;o.onended=()=>{o.done=true;old()};
- }
- voices.set(e,{g,os});
+ if(buffers.size!==sampleFiles.length||!audio||audio.state!=="running")return;
+ const nearest=sampleFiles.reduce((best,x)=>Math.abs(x[0]-e.p)<Math.abs(best[0]-e.p)?x:best);
+ const t=audio.currentTime,g=audio.createGain(),o=audio.createBufferSource();
+ o.buffer=buffers.get(nearest[0]);o.playbackRate.value=Math.pow(2,(e.p-nearest[0])/12);
+ g.gain.value=e.h==="R"?.72:.43;o.connect(g);g.connect(master);
+ o.onended=()=>{o.disconnect();g.disconnect()};
+ voices.set(e,{g,os:[o]});o.start(t);
 }
 function syncSound(){
- if(!playing||!audio||audio.state!=="running"){silence();return}
+ if(!playing||!audio||audio.state!=="running"||buffers.size!==sampleFiles.length){silence();return}
  const [a,b]=limits(),mode=$("sound").value;
  const wanted=new Set(events.filter(e=>e.s>=a&&e.s<b&&e.s<=beat&&beat<e.s+e.d&&(mode==="both"||mode===e.h)));
  for(const e of [...voices.keys()])if(!wanted.has(e))releaseVoice(e);
  for(const e of wanted)if(!voices.has(e))strike(e);
 }
-$("testSound").onclick=()=>{
- if(playing)pause();
+$("testSound").onclick=async()=>{
+ pause();
+ const token=transportToken;
  if($("sound").value==="off")$("sound").value="both";
  if(Number($("volume").value)===0)$("volume").value="65";
- initAudio();
- if(!audio)return;
- const run=()=>{
- if(audio.state!=="running")return;
- master.gain.setTargetAtTime(Number($("volume").value)/100*.65,audio.currentTime,.015);
- const test={p:69,h:"R",d:1};strike(test);
- $("audioStatus").textContent="テスト音：ラ";
- setTimeout(()=>releaseVoice(test),650);
- };
- if(audio.state==="running")run();else audio.resume().then(run).catch(()=>{$("audioStatus").textContent="音声の再開に失敗"});
+ try{
+  await initAudio();
+  if(token!==transportToken)return;
+  master.gain.setTargetAtTime(Number($("volume").value)/100*.85,audio.currentTime,.015);
+  const test={p:69,h:"R",d:1};strike(test);
+  $("audioStatus").textContent="テスト音：ラ（実録ピアノ）";
+  setTimeout(()=>releaseVoice(test),900);
+ }catch(err){reportAudio(err)}
 };
-$("volume").oninput=()=>{if(master){master.gain.setTargetAtTime(Number($("volume").value)/100*.65,audio.currentTime,.015)}};
-$("sound").onchange=()=>{if(playing&&$("sound").value!=="off")initAudio();syncSound()};
-function pause(){silence();playing=false;last=null;cancelAnimationFrame(frame);$("play").textContent="▶ 再生"}
+$("volume").oninput=()=>{if(master)master.gain.setTargetAtTime(Number($("volume").value)/100*.85,audio.currentTime,.015)};
+$("sound").onchange=()=>{if(playing&&$("sound").value!=="off")initAudio().then(syncSound).catch(reportAudio);syncSound()};
+function pause(){transportToken++;pendingPlay=false;silence();playing=false;last=null;cancelAnimationFrame(frame);$("play").textContent="▶ 再生"}
 function tick(t){if(!playing)return;if(last!==null)beat+=(t-last)*Number($("speed").value)/60000;last=t;const [a,b]=limits();if(beat>=b){if(loop){silence();beat=a+(beat-b)%(b-a);}else{beat=b;pause();draw();return}}syncSound();draw();frame=requestAnimationFrame(tick)}
-function play(){if(playing){pause();return}const [a,b]=limits();if(beat>=b||beat===a)beat=a-4;playing=true;last=null;if($("sound").value!=="off")initAudio();$("play").textContent="Ⅱ 一時停止";frame=requestAnimationFrame(tick)}
+async function play(){
+ if(playing||pendingPlay){pause();return}
+ const token=++transportToken;pendingPlay=true;$("play").textContent="読み込み中／取消";
+ try{if($("sound").value!=="off")await initAudio()}catch(err){if(token===transportToken){pause();reportAudio(err)}return}
+ if(token!==transportToken)return;
+ pendingPlay=false;const [a,b]=limits();if(beat>=b||beat===a)beat=a-4;playing=true;last=null;$("play").textContent="Ⅱ 一時停止";frame=requestAnimationFrame(tick)
+}
 function reset(){pause();beat=limits()[0];draw()}
 function step(delta){pause();let [a,b]=limits();beat=Math.min(b-4,Math.max(a,(Math.floor(Math.max(a,beat)/4)+delta)*4));draw()}
 // Double-tap the stable roll container, not the SVG nodes rebuilt each frame.
@@ -143,6 +158,6 @@ $("section").onchange=()=>{const [a,b]=limits();$("seek").min=a;$("seek").max=b;
 $("seek").oninput=()=>{pause();beat=Number($("seek").value);draw()};
 $("hands").onchange=draw;$("look").onchange=draw;
 document.addEventListener("keydown",e=>{if(e.repeat||/BUTTON|SELECT|INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.code==="Space"){e.preventDefault();play()}else if(e.key==="ArrowLeft"){e.preventDefault();step(-1)}else if(e.key==="ArrowRight"){e.preventDefault();step(1)}});
-document.addEventListener("visibilitychange",()=>{if(document.hidden&&playing)pause()});draw();
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&(playing||pendingPlay))pause()});draw();
 })();
 </script></body></html>
