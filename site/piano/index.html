@@ -9,12 +9,13 @@
 <label>速度 <select id="speed"><option value="40">40 BPM</option><option value="60" selected>60 BPM</option><option value="80">80 BPM</option><option value="100">100 BPM</option><option value="123">123 BPM</option></select></label>
 <label>練習 <select id="section"><option value="all">全8小節</option><option value="0">31〜32</option><option value="1">33〜34</option><option value="2">35〜36</option><option value="3">37〜38</option></select></label><button id="loop" type="button" aria-pressed="true">ループ ON</button>
 <label>表示 <select id="hands"><option value="both">両手</option><option value="R">右手のみ</option><option value="L">左手のみ</option></select></label><label>落下表示 <select id="look"><option value="4">4拍先</option><option value="8" selected>8拍先</option><option value="12">12拍先</option></select></label></div>
+<div class="controls"><label>音 <select id="sound"><option value="both">両手</option><option value="R">右手のみ</option><option value="L">左手のみ</option><option value="off">消音</option></select></label><label>音量 <input id="volume" type="range" min="0" max="100" value="65" step="5" style="width:110px" aria-label="ピアノ音量"></label><span id="audioStatus" role="status" class="hint">ピアノ音：再生ボタンで有効</span></div>
 <div class="status"><span id="pos" aria-live="off">第31小節・1拍目</span><span><span class="left">青＝左手</span>　<span class="right">緑＝右手</span></span></div>
 <div class="rollwrap" id="gestureArea"><svg id="roll" viewBox="0 0 840 510" role="img" aria-label="上から音符が落ちるピアノ鍵盤。青は左手、緑は右手、黄色の線で弾く"></svg><div id="gestureFeedback" class="gesture-feedback" role="status" aria-live="polite" hidden></div></div>
 <p class="hint">譜面の左側を2回タップ：1小節戻る　／　右側を2回タップ：1小節進む</p>
 <label for="seek">練習位置</label><input id="seek" type="range" min="0" max="32" step="0.25" value="0">
 <div class="info"><span class="left" id="leftNow">左手：—</span><span class="right" id="rightNow">右手：—</span></div>
-<p class="hint">黄色の線に音符が触れたら弾き、音符の上端が線を通るまで伸ばす。左手は4拍保持。再生は4拍の準備時間つき。スペースキーで再生／停止、左右キーで小節移動（操作部にフォーカスがない時）。スマホは横向き推奨。表示専用・採点や音源再生はありません。</p>
+<p class="hint">黄色の線に音符が触れたら弾き、音符の上端が線を通るまで伸ばす。左手は4拍保持。再生は4拍の準備時間つき。スペースキーで再生／停止、左右キーで小節移動（操作部にフォーカスがない時）。スマホは横向き推奨。簡易ピアノ音が譜面と同時に鳴ります。音量と左右の手の消音を変更できます。演奏採点はありません。</p>
 <p class="hint">前のチャットで作成した簡易譜面を使用。原曲の厳密な採譜ではなく、オクターブ・指の位置・和音配置は練習用に設定しています。</p>
 </main><script>
 (()=>{
@@ -44,9 +45,57 @@ label(b.h==="L"?"左手・低音":"右手・主旋律",b.x+b.w/2,13,19,color,gro
 el("line",{x1:b.x,x2:b.x+b.w,y1:hit,y2:hit,stroke:"#ffdf45","stroke-width":5},group)}
 let shown=Math.min(Math.max(start,beat),end-.001);$("pos").textContent=beat<start?"準備 "+Math.ceil(start-beat)+" 拍":"第"+(31+Math.floor(shown/4))+"小節・"+(1+Math.floor(shown%4))+"拍目";
 $("seek").value=Math.max(start,Math.min(end,beat));for(const [h,id,txt] of [["L","leftNow","左手"],["R","rightNow","右手"]]){$(id).textContent=txt+"："+(active.filter(e=>e.h===h).map(e=>noteName(e.p)).join("・")||"—")}}
-function pause(){playing=false;last=null;cancelAnimationFrame(frame);$("play").textContent="▶ 再生"}
-function tick(t){if(!playing)return;if(last!==null)beat+=(t-last)*Number($("speed").value)/60000;last=t;const [a,b]=limits();if(beat>=b){if(loop)beat=a+(beat-b)%(b-a);else{beat=b;pause();draw();return}}draw();frame=requestAnimationFrame(tick)}
-function play(){if(playing){pause();return}const [a,b]=limits();if(beat>=b||beat===a)beat=a-4;playing=true;last=null;$("play").textContent="Ⅱ 一時停止";frame=requestAnimationFrame(tick)}
+// Self-contained synthesized piano: no network, samples, or original recording.
+let audio=null,master=null,audioRequest=0;
+const voices=new Map();
+function initAudio(){
+ if(!audio){
+  const Audio=window.AudioContext||window.webkitAudioContext;
+  if(!Audio){$("audioStatus").textContent="このブラウザは音声非対応";return}
+  try{audio=new Audio();master=audio.createGain();master.gain.value=Number($("volume").value)/100*.65;master.connect(audio.destination)}
+  catch(err){audio=null;master=null;$("audioStatus").textContent="音声初期化に失敗";return}
+ }
+ const token=++audioRequest;
+ const ready=()=>{if(token!==audioRequest)return;$("audioStatus").textContent="ピアノ音：利用可能";if(playing)syncSound()};
+ if(audio.state==="running"){ready();return}
+ audio.resume().then(ready).catch(()=>{if(token===audioRequest)$("audioStatus").textContent="音が出ない場合は再生を押し直してください"});
+}
+function releaseVoice(e,instant=false){
+ const v=voices.get(e);if(!v)return;voices.delete(e);
+ const t=audio.currentTime,r=instant?.025:.09;
+ if(typeof v.g.gain.cancelAndHoldAtTime==="function")v.g.gain.cancelAndHoldAtTime(t);
+ else{const level=v.g.gain.value;v.g.gain.cancelScheduledValues(t);v.g.gain.setValueAtTime(Math.max(.0001,level),t)}
+ v.g.gain.linearRampToValueAtTime(0,t+r);
+ for(const o of v.os){try{o.stop(t+r+.01)}catch(err){}}
+}
+function silence(){for(const e of [...voices.keys()])releaseVoice(e,true)}
+function strike(e){
+ const t=audio.currentTime,f=440*Math.pow(2,(e.p-69)/12),g=audio.createGain(),os=[];
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(e.h==="R"?.19:.105,t+.008);
+ g.gain.exponentialRampToValueAtTime(e.h==="R"?.075:.043,t+.27);
+ g.gain.exponentialRampToValueAtTime(.004,t+Math.max(1.5,e.d*60/Number($("speed").value)));
+ g.connect(master);
+ const partials=[[1,.72,1.8],[2.001,.24,.55],[3.004,.11,.28],[4.01,.06,.13],[5.02,.025,.08]];
+ for(const [ratio,amp,decay] of partials){
+  const o=audio.createOscillator(),a=audio.createGain();o.type="sine";o.frequency.value=f*ratio;
+  a.gain.setValueAtTime(amp,t);a.gain.exponentialRampToValueAtTime(Math.max(.0001,amp*.06),t+decay);
+  o.connect(a);a.connect(g);o.start(t);o.onended=()=>{o.disconnect();a.disconnect();if(os.every(x=>x.done))g.disconnect()};os.push(o);
+  const old=o.onended;o.onended=()=>{o.done=true;old()};
+ }
+ voices.set(e,{g,os});
+}
+function syncSound(){
+ if(!playing||!audio||audio.state!=="running"){silence();return}
+ const [a,b]=limits(),mode=$("sound").value;
+ const wanted=new Set(events.filter(e=>e.s>=a&&e.s<b&&e.s<=beat&&beat<e.s+e.d&&(mode==="both"||mode===e.h)));
+ for(const e of [...voices.keys()])if(!wanted.has(e))releaseVoice(e);
+ for(const e of wanted)if(!voices.has(e))strike(e);
+}
+$("volume").oninput=()=>{if(master){master.gain.setTargetAtTime(Number($("volume").value)/100*.65,audio.currentTime,.015)}};
+$("sound").onchange=()=>{if(playing&&$("sound").value!=="off")initAudio();syncSound()};
+function pause(){silence();playing=false;last=null;cancelAnimationFrame(frame);$("play").textContent="▶ 再生"}
+function tick(t){if(!playing)return;if(last!==null)beat+=(t-last)*Number($("speed").value)/60000;last=t;const [a,b]=limits();if(beat>=b){if(loop){silence();beat=a+(beat-b)%(b-a);}else{beat=b;pause();draw();return}}syncSound();draw();frame=requestAnimationFrame(tick)}
+function play(){if(playing){pause();return}const [a,b]=limits();if(beat>=b||beat===a)beat=a-4;playing=true;last=null;if($("sound").value!=="off")initAudio();$("play").textContent="Ⅱ 一時停止";frame=requestAnimationFrame(tick)}
 function reset(){pause();beat=limits()[0];draw()}
 function step(delta){pause();let [a,b]=limits();beat=Math.min(b-4,Math.max(a,(Math.floor(Math.max(a,beat)/4)+delta)*4));draw()}
 // Double-tap the stable roll container, not the SVG nodes rebuilt each frame.
@@ -54,7 +103,7 @@ const gestureArea=$("gestureArea"), gestureFeedback=$("gestureFeedback");
 let firstTap=null,down=null,feedbackTimer=0;
 function gestureSkip(delta){
  const [a,b]=limits(),old=Math.floor(Math.max(a,Math.min(b-.001,beat))/4)*4;
- beat=Math.max(a,Math.min(b-4,old+delta*4));last=null;draw();
+ silence();beat=Math.max(a,Math.min(b-4,old+delta*4));last=null;syncSound();draw();
  gestureFeedback.textContent=beat===old?(delta<0?"区間の先頭":"区間の最後"):(delta<0?"⏪ 1小節戻る":"⏩ 1小節進む");
  gestureFeedback.hidden=false;clearTimeout(feedbackTimer);feedbackTimer=setTimeout(()=>{gestureFeedback.hidden=true},850);
 }
