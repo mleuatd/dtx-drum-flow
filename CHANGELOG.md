@@ -1,3 +1,7 @@
+## 2026-11-28 — Piano Flow double-tap navigation
+- Double-tap left/right of the roll to jump back/forward one measure without stopping playback; respect selected section boundaries. Added large feedback, accidental swipe rejection and double-tap zoom suppression on the roll.
+- 11 simulated pointer/control checks passed. Physical device and deployed URL not verified.
+
 ## 2026-11-28 — Piano Flow standalone practice page
 - Added `site/piano/index.html`: an independent falling-note practice tool with 8 bars of simplified chart, 4-beat left-hand chords, single-note right-hand melody, speed, seek, 2-bar loops and hand filters. No drum runtime changes. Visual only; pitch register chosen for practice; not a verified transcription.
 - Chart structure checks passed: 8 bars, 32 beats, 24 left-hand notes, 44 right-hand notes, no simultaneous right-hand notes, valid keyboard range.
