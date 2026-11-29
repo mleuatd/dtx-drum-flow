@@ -4,18 +4,18 @@
 *{box-sizing:border-box}body{margin:0;background:#10131c;color:#fff;font:18px system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:10px}h1{font-size:clamp(24px,4vw,36px);margin:0 0 4px}p{margin:5px 0 12px;color:#e3e7ed}button,select,input{font:inherit}button,select{min-height:48px;background:#242c40;color:white;border:2px solid #8795b1;border-radius:9px;padding:7px 13px;cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible{outline:4px solid #ffdd57;outline-offset:2px}button.primary{background:#d7ff75;color:#10131c;border-color:#d7ff75;font-weight:800}button[aria-pressed=true]{background:#354c74;border-color:#d7ff75}.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.controls label{display:flex;gap:6px;align-items:center}.status{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:800;font-size:22px}.left{color:#70c5ff}.right{color:#c7ff71}.rollwrap{position:relative;touch-action:manipulation;overflow:hidden;border:2px solid #75819b;border-radius:12px;background:#111827}svg{display:block;width:100%;height:auto;max-height:65vh;min-height:240px}input[type=range]{width:100%;min-height:36px;accent-color:#d7ff75}.info{display:flex;gap:20px;flex-wrap:wrap;font-size:20px;font-weight:700}.hint{font-size:16px;color:#ccd4e5}a{color:#a9d6ff} @media(max-width:600px){main{padding:5px}button,select{padding:5px 8px;font-size:16px}.controls{gap:5px}.status{font-size:19px}svg{max-height:none;min-height:0}.info{font-size:17px}}
 .gesture-feedback{position:absolute;top:22%;left:50%;transform:translateX(-50%);padding:12px 20px;border:2px solid #ffdf45;border-radius:12px;background:#10131cf2;color:#fff;font-size:clamp(19px,4vw,32px);font-weight:800;pointer-events:none;white-space:nowrap}.gesture-feedback[hidden]{display:none}
 </style></head><body><main>
-<h1>ピアノ練習 Piano Flow</h1><p>実録ピアノ音源版 v2.0（連打と休符の修正）</p><p>Luna say maybe・主旋律重視の練習版（第31〜45小節）</p>
+<h1>ピアノ練習 Piano Flow</h1><p>実録ピアノ音源版 v2.1（五線譜・再生位置表示）</p><p>Luna say maybe・主旋律重視の練習版（第31〜45小節）</p>
 <div class="controls"><button id="play" class="primary" type="button">▶ 再生</button><button id="reset" type="button">最初から</button><button id="prev" type="button">前の小節</button><button id="next" type="button">次の小節</button>
 <label>速度 <select id="speed"><option value="40">40 BPM</option><option value="60" selected>60 BPM</option><option value="80">80 BPM</option><option value="100">100 BPM</option><option value="123">123 BPM</option><option value="139">139 BPM（添付音声の推定テンポ）</option></select></label>
 <label>練習 <select id="section"><option value="all">全15小節</option><option value="0">31〜32</option><option value="1">33〜34</option><option value="2">35〜36</option><option value="3">37〜38</option><option value="4">39〜40</option><option value="5">41〜42</option><option value="6">43〜44</option><option value="7">45</option></select></label><button id="loop" type="button" aria-pressed="true">ループ ON</button>
 <label>表示 <select id="hands"><option value="both">両手</option><option value="R">右手のみ</option><option value="L">左手のみ</option></select></label><label>落下表示 <select id="look"><option value="4">4拍先</option><option value="8" selected>8拍先</option><option value="12">12拍先</option></select></label></div>
 <div class="controls"><label>音 <select id="sound"><option value="both">両手</option><option value="R">右手のみ</option><option value="L">左手のみ</option><option value="off">消音</option></select></label><label>音量 <input id="volume" type="range" min="0" max="100" value="65" step="5" style="width:110px" aria-label="ピアノ音量"></label><button id="testSound" type="button">♪ 音のテスト</button><span id="audioStatus" role="status" class="hint">ピアノ音：再生ボタンで有効</span></div>
-<div class="status"><span id="pos" aria-live="off">第31小節・1拍目</span><span><span class="left">青＝左手</span>　<span class="right">緑＝右手</span></span></div>
-<div class="rollwrap" id="gestureArea"><svg id="roll" viewBox="0 0 840 510" role="img" aria-label="上から音符が落ちるピアノ鍵盤。青は左手、緑は右手、黄色の線で弾く"></svg><div id="gestureFeedback" class="gesture-feedback" role="status" aria-live="polite" hidden></div></div>
+<div class="status"><span id="pos" aria-live="off">第31小節・1拍目</span><span><span class="left">青＝左手</span>　<span class="right">緑＝右手</span>　<span style="color:#ffe65b">黄線＝五線譜の現在位置</span></span></div>
+<div class="rollwrap" id="gestureArea"><svg id="roll" viewBox="0 0 840 510" role="img" aria-label="上から音符が落ちるピアノ鍵盤。青は左手、緑は右手。背景に五線譜、太い黄色の縦線は現在位置、演奏中の五線譜の音符は青く発光"></svg><div id="gestureFeedback" class="gesture-feedback" role="status" aria-live="polite" hidden></div></div>
 <p class="hint">譜面の左側を2回タップ：1小節戻る　／　右側を2回タップ：1小節進む</p>
 <label for="seek">練習位置</label><input id="seek" type="range" min="0" max="60" step="0.25" value="0">
 <div class="info"><span class="left" id="leftNow">左手：—</span><span class="right" id="rightNow">右手：—</span></div>
-<p class="hint">黄色の線に音符が触れたら弾き、音符の上端が線を通るまで伸ばす。左手は4拍保持。再生は4拍の準備時間つき。スペースキーで再生／停止、左右キーで小節移動（操作部にフォーカスがない時）。スマホは横向き推奨。録音されたグランドピアノの音が譜面と同時に鳴ります。初回は音源を読み込んでから再生します。音量と左右の手の消音を変更できます。演奏採点はありません。</p>
+<p class="hint">背景の五線譜は1小節ずつ切り替わり、太い黄色の縦線が左から右へ進みます。演奏中の音符は青く光ります。落下譜面の黄色の横線に音符が触れたら弾き、音符の上端が線を通るまで伸ばす。左手は4拍保持。再生は4拍の準備時間つき。スペースキーで再生／停止、左右キーで小節移動（操作部にフォーカスがない時）。スマホは横向き推奨。録音されたグランドピアノの音が譜面と同時に鳴ります。初回は音源を読み込んでから再生します。音量と左右の手の消音を変更できます。演奏採点はありません。</p>
 <p class="hint">音源：Salamander Grand Piano / Alexander Holm（<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>）、<a href="https://github.com/Tonejs/audio/tree/master/salamander">Tone.js 配布MP3</a>。8音を使用し、音程を調整して再生。<br>第43〜44小節の連打を指定リズムに調整。た・う＝16分、たん＝8分として仮設定。歌唱音程との厳密な照合は未実施。提供された動画の楽譜（第31〜45小節）の最上声を単音で読み取り、音の繰り返し・16分音符・休符・タイを残した練習版です。右手は1オクターブ下げ、左手は4拍の簡易和音。ピアノ編曲の最上声を歌唱旋律の目安にしており、歌声との照合は未実施です。</p>
 </main><script>
 (()=>{
@@ -36,12 +36,78 @@ function whiteKeys(b){return Array.from({length:b.last-b.base+1},(_,i)=>b.base+i
 function blackKeys(b){return Array.from({length:b.last-b.base+1},(_,i)=>b.base+i).filter(p=>black.includes(p%12))}
 function center(b,p){const keys=whiteKeys(b),w=b.w/keys.length,i=keys.indexOf(p);return b.x+(i>=0?i+.5:keys.filter(k=>k<p).length)*w}
 function rect(x,y,w,h,fill,stroke,parent,r=0){return el("rect",{x,y,width:w,height:h,fill,stroke:stroke||"none",rx:r},parent)}
+// Grand staff uses exactly the same event objects and beat clock as audio and piano roll.
+// One measure at a time keeps the score legible on a phone. Explicit rests and ties
+// are visual only; no changes are made to the underlying performance events.
+const staffSpell=[0,0,1,2,2,3,3,4,5,5,6,6],staffAcc=["","♯","","♭","","","♯","","♭","","♭",""];
+const staffStep=p=>Math.floor(p/12)*7+staffSpell[p%12];
+const staffY=(p,h)=>(h==="R"?145:290)-(staffStep(p)-staffStep(h==="R"?64:43))*8;
+const staffX=b=>126+b*169;
+const scoreDurations=[4,3,2,1.5,1,.75,.5,.25];
+function splitDuration(d){
+ const parts=[];let rest=Math.round(d*4)/4;
+ for(const n of scoreDurations)while(rest>=n-1e-8){parts.push(n);rest-=n}
+ return parts
+}
+function scoreLine(parent,x1,y1,x2,y2,stroke,width=2){return el("line",{x1,y1,x2,y2,stroke,"stroke-width":width,"stroke-linecap":"round"},parent)}
+function scorePath(parent,d,color,width=2){return el("path",{d,fill:"none",stroke:color,"stroke-width":width,"stroke-linecap":"round","stroke-linejoin":"round"},parent)}
+function scoreRest(g,x,y,d){
+ const c="#c9d3e6";
+ if(d>=2){rect(x-9,y-(d>=3?0:6),18,7,c,null,g,1)}
+ else if(d>=1){scorePath(g,`M ${x+5} ${y-17} l -8 10 8 9 -9 8 7 7`,c,3)}
+ else{scoreLine(g,x+5,y-13,x-5,y+12,c,3);el("circle",{cx:x-5,cy:y-9,r:4,fill:c},g);if(d===.25)el("circle",{cx:x-9,cy:y+1,r:4,fill:c},g)}
+ if(d===3||d===1.5||d===.75)el("circle",{cx:x+17,cy:y-4,r:2.8,fill:c},g)
+}
+function scoreNote(g,x,e,s,d,carry,next){
+ const y=staffY(e.p,e.h), low=e.h==="R"?145:290, high=low-64;
+ const on=playing&&e.s<=beat&&beat<e.s+e.d&&s<=beat&&beat<s+d;
+ const c=on?"#40a9ff":"#f1f5ff", ng=el("g",{"data-score-note":e.h+":"+e.p+":"+s,"data-active":String(on)},g);
+ if(on)el("ellipse",{cx:x,cy:y,rx:18,ry:15,fill:"#1379ff",opacity:.45,filter:"url(#scoreGlow)"},ng);
+ for(let ly=low+16;ly<=y+.1;ly+=16)scoreLine(ng,x-12,ly,x+12,ly,c,2);
+ for(let ly=high-16;ly>=y-.1;ly-=16)scoreLine(ng,x-12,ly,x+12,ly,c,2);
+ if(staffAcc[e.p%12])label(staffAcc[e.p%12],x-19,y,17,c,ng);
+ else if([2,4,7,9,11].includes(e.p%12))label("♮",x-19,y,15,c,ng);
+ el("ellipse",{cx:x,cy:y,rx:d===4?10:8,ry:5.8,transform:`rotate(-15 ${x} ${y})`,fill:d>=2?"#17243a":c,stroke:c,"stroke-width":2.5},ng);
+ if(d<4){const up=y>=low-32, sx=x+(up?7:-7), sy=y+(up?-31:31);scoreLine(ng,sx,y,sx,sy,c,2.8);
+ const flags=d<=.25?2:d<=.75?1:0;
+ for(let i=0;i<flags;i++){let fy=sy+(up?1:-1)*i*8;scorePath(ng,`M ${sx} ${fy} q 13 ${up?7:-7} 10 ${up?17:-17}`,c,2.4)}}
+ if([3,1.5,.75].includes(d))el("circle",{cx:x+14,cy:y-3,r:3,fill:c},ng);
+ if(carry)scorePath(ng,`M ${Math.max(91,x-27)} ${y+7} q 12 11 23 1`,c,1.8);
+ if(next)scorePath(ng,`M ${x+5} ${y+8} q 12 11 23 -1`,c,1.8);
+}
+function drawScore([start,end]){
+ const shown=Math.min(Math.max(start,beat),end-.0001), m=Math.floor(shown/4), a=m*4,b=a+4;
+ const g=el("g",{id:"staffBackground","pointer-events":"none"});
+ const defs=el("defs",{},g),filter=el("filter",{id:"scoreGlow",x:"-80%",y:"-80%",width:"260%",height:"260%"},defs);
+ el("feGaussianBlur",{stdDeviation:5},filter);
+ rect(13,32,814,325,"#17243a","#8595b2",g,8).setAttribute("opacity",".95");
+ label("五線譜  第"+(31+m)+"小節",420,48,21,"#fff",g);
+ for(const [h,low,txt] of [["R",145,"右手・ト音"],["L",290,"左手・ヘ音"]]){
+  for(let k=0;k<5;k++)scoreLine(g,22,low-k*16,811,low-k*16,"#adbad0",1.8);
+  label(txt,67,low-42,14,"#fff",g);label("4",76,low-19,18,"#e9edf5",g);label("4",76,low+1,18,"#e9edf5",g);
+  for(let k=0;k<=4;k++)scoreLine(g,staffX(k),low-67,staffX(k),low+3,k===4||k===0?"#e4edf9":"#526583",k===4||k===0?2.7:1);
+  if($("hands").value!=="both"&&$("hands").value!==h)continue;
+  const notes=events.filter(e=>e.h===h&&e.s<b&&e.s+e.d>a).sort((u,v)=>u.s-v.s);
+  if(h==="R"){let cur=a;for(const e of notes){const from=Math.max(a,e.s);if(from>cur+1e-8){let pos=cur;for(const d of splitDuration(from-cur)){scoreRest(g,staffX(pos-a),low-32,d);pos+=d}}cur=Math.max(cur,Math.min(b,e.s+e.d))}
+   if(cur<b){let pos=cur;for(const d of splitDuration(b-cur)){scoreRest(g,staffX(pos-a),low-32,d);pos+=d}}}
+  for(const e of notes){let pos=Math.max(a,e.s),until=Math.min(b,e.s+e.d);for(const d of splitDuration(until-pos)){scoreNote(g,staffX(pos-a),e,pos,d,pos>e.s+1e-8,pos+d<e.s+e.d-1e-8);pos+=d}}
+ }
+ if(beat>=start){const x=staffX(Math.min(4,Math.max(0,shown-a)));
+  scoreLine(g,x,60,x,329,"#ffdf45",8).setAttribute("opacity",".78");
+  el("path",{d:`M ${x-11} 61 L ${x+11} 61 L ${x} 76 Z`,fill:"#ffdf45"},g);
+ }
+ // Put active noteheads in front of the thick playhead so they remain visible.
+ for(const n of [...g.querySelectorAll('[data-active="true"]')])g.appendChild(n);
+}
 function draw(){svg.replaceChildren();let bs=boards(), px=(hit-top)/Number($("look").value), [start,end]=limits(), active=events.filter(e=>e.s<=beat&&beat<e.s+e.d&&beat>=start&&beat<end&&e.s+e.d>start&&e.s<end);
-for(const b of bs){let keys=whiteKeys(b),w=b.w/keys.length, color=b.h==="L"?"#70c5ff":"#c7ff71", group=el("g",{});rect(b.x,top,b.w,hit-top,"#1d2738","#61718d",group);
+for(const b of bs){let keys=whiteKeys(b),w=b.w/keys.length,group=el("g",{});rect(b.x,top,b.w,hit-top,"#1d2738","#61718d",group);
 for(let i=0;i<keys.length;i++){rect(b.x+i*w,top,w,hit-top,i%2?"#243349":"#1e2a3b","#43516a",group)}
 for(let q=Math.ceil(beat);q<=beat+Number($("look").value);q++){let y=hit-(q-beat)*px;if(y<top||y>hit)continue;el("line",{x1:b.x,x2:b.x+b.w,y1:y,y2:y,stroke:q%4===0?"#a7b6ce":"#526179","stroke-width":q%4===0?2:1},group)}
+}
+drawScore([start,end]);
+for(const b of bs){let keys=whiteKeys(b),w=b.w/keys.length,color=b.h==="L"?"#70c5ff":"#c7ff71",group=el("g",{});
 const clipId="clip"+b.h, defs=el("defs",{},group),cl=el("clipPath",{id:clipId},defs);rect(b.x,top,b.w,hit-top,"white",null,cl);const notes=el("g",{"clip-path":"url(#"+clipId+")"},group);
-for(const e of events){if(e.h!==b.h||e.s+e.d<=start||e.s>=end||e.s+e.d<beat||e.s>beat+Number($("look").value))continue;let y=hit-(Math.min(end,e.s+e.d)-beat)*px, bottom=hit-(Math.max(start,e.s)-beat)*px, nw=w*(black.includes(e.p%12)?.40:.72), x=center(b,e.p);rect(x-nw/2,y,nw,Math.max(2,bottom-y-1),color,"#10131c",notes,4);if(bottom-y>19)label(noteName(e.p),x,Math.max(top+10,Math.min(hit-11,(y+bottom)/2)),Math.min(18,w*.32),"#10131c",notes)}
+for(const e of events){if(e.h!==b.h||e.s+e.d<=start||e.s>=end||e.s+e.d<beat||e.s>beat+Number($("look").value))continue;let y=hit-(Math.min(end,e.s+e.d)-beat)*px, bottom=hit-(Math.max(start,e.s)-beat)*px, nw=w*(black.includes(e.p%12)?.40:.72), x=center(b,e.p);const falling=rect(x-nw/2,y,nw,Math.max(2,bottom-y-1),color,"#10131c",notes,4);falling.setAttribute("fill-opacity",".36");falling.setAttribute("stroke",color);falling.setAttribute("stroke-width","2");if(bottom-y>19)label(noteName(e.p),x,Math.max(top+10,Math.min(hit-11,(y+bottom)/2)),Math.min(18,w*.32),"#ffffff",notes)}
 for(const p of keys){let x=center(b,p), on=active.some(e=>e.h===b.h&&e.p===p);rect(x-w/2,hit,w,keyH,on?color:"#f8f8f8","#121620",group,3);label(names[p%12],x,hit+keyH-23,Math.min(23,w*.47),"#111",group)}
 for(const p of blackKeys(b)){let x=center(b,p), on=active.some(e=>e.h===b.h&&e.p===p);rect(x-w*.32,hit,w*.64,keyH*.57,on?color:"#12151d","#778399",group,3);label(names[p%12],x,hit+keyH*.43,Math.min(18,w*.32),on?"#111":"#fff",group)}
 label(b.h==="L"?"左手・低音":"右手・主旋律",b.x+b.w/2,13,19,color,group);
