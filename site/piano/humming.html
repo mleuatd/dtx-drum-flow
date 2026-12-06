@@ -7,29 +7,27 @@
 <body><main>
 <a href="./">既存のピアノ練習へ戻る</a>
 <h1>鼻歌の採譜・ピアノ再生</h1>
-<p>最初の動画（20261206_155917748.mp4）を基準にした24音。元動画の発音間隔と音域で再生します。第2区間は聞き取り確認済みのレ・レ・レ・レ・ファ♯・ファ♯・ミ・レ・ミを反映しています。</p>
+<p>指定された2つの音列・全18音。元動画の対応する9音区間から、各音の長さと発音間隔をそのまま引き継いでいます。</p>
 <div class="controls"><button id="play" class="primary">▶ 再生</button><button id="reset">最初から</button></div>
-<div class="controls"><label for="pitchMode">音程</label><select id="pitchMode"><option value="notes">採譜した音階</option><option value="measured">実測周波数そのまま</option></select></div>
 <div class="controls"><label>速度 <select id="speed"><option value=".5">0.5倍</option><option value=".75">0.75倍</option><option value="1" selected>原速</option><option value="1.25">1.25倍</option></select></label><label><input id="loop" type="checkbox">繰り返す</label></div>
-<div class="phrase" aria-label="再生区間"><button data-phrase="all" aria-pressed="true">全体</button><button data-phrase="0" aria-pressed="false">第1</button><button data-phrase="1" aria-pressed="false">第2</button><button data-phrase="2" aria-pressed="false">第3</button></div>
-<div class="panel"><div class="status" id="current">再生待機中</div><p id="time">0.00 / 12.50 秒</p><canvas id="roll" width="780" height="270" role="img" aria-label="落下する音符と光るピアノ鍵盤"></canvas><label for="seek">再生位置</label><input type="range" id="seek" min="0" max="12.5" step=".01" value="0"><label for="volume">音量</label><input type="range" id="volume" min="0" max="100" value="80"><p class="small" id="audioStatus" role="status">再生を押すとピアノ音源を読み込みます。</p></div>
-<div class="panel"><strong>解析した音階</strong><div id="notes" class="note-list"></div><label class="small"><input id="tail" type="checkbox">13.6秒付近の短いレも含める（鼻歌本編かは不明）</label></div>
-<p class="small">音階モードは元動画の採譜結果と確認済みの音階を使用しています。実測モードは各発音の代表周波数を再現します（鼻歌特有の音程の揺れまでは再現しません）。</p>
+<div class="phrase" aria-label="再生区間"><button data-phrase="all" aria-pressed="true">全体</button><button data-phrase="0" aria-pressed="false">第1</button><button data-phrase="1" aria-pressed="false">第2</button></div>
+<div class="panel"><div class="status" id="current">再生待機中</div><p id="time">0.00 / 9.07 秒</p><canvas id="roll" width="780" height="270" role="img" aria-label="落下する音符と光るピアノ鍵盤"></canvas><label for="seek">再生位置</label><input type="range" id="seek" min="0" max="9.07" step=".01" value="0"><label for="volume">音量</label><input type="range" id="volume" min="0" max="100" value="80"><p class="small" id="audioStatus" role="status">再生を押すとピアノ音源を読み込みます。</p></div>
+<div class="panel"><strong>解析した音階</strong><div id="notes" class="note-list"></div></div>
+<p class="small">音階は指定どおり。元動画の3つ目の区間の長さを第1区間に、2つ目の区間の長さを第2区間に使用しました。</p>
 <p class="footer">実録音源：Salamander Grand Piano / Alexander Holm（<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>）、Tone.js 配布MP3。</p>
 </main><script>
 "use strict";
 const raw=[
-[.24,.74,62,296.1],[.77,1.28,70,473.6],[1.33,1.84,68,413.7],[1.88,2.13,65,358.1],[2.16,2.42,63,319.5],[2.48,3.02,61,285.3],
-[3.67,4.23,62,289.5],[4.25,4.51,62,291.1],[4.56,4.83,62,286.7],[4.86,5.38,62,290.3],[5.43,5.98,66,366.1],[5.99,6.55,66,362.4],[6.58,6.84,64,316.8],[6.86,7.18,62,291.6],[7.23,7.68,64,325.5],
-[8.41,8.92,62,285.9],[8.95,9.25,62,285.3],[9.28,9.60,62,285.1],[9.62,10.13,62,288.3],[10.18,10.77,70,471.2],[10.80,11.37,68,408.2],[11.42,11.65,65,353.1],[11.68,11.98,64,323.2],[12.02,12.50,61,282.3]];
-const tail=[13.58,13.68,62,297];
-const ranges=[[.24,3.02],[3.67,7.68],[8.41,12.50]];
+[0.24,0.75,62,293.7],[0.78,1.08,62,293.7],[1.11,1.43,62,293.7],[1.45,1.96,62,293.7],[2.01,2.6,71,493.9],[2.63,3.2,69,440],[3.25,3.48,66,370],[3.51,3.81,64,329.6],[3.85,4.33,62,293.7],
+[5.06,5.62,62,293.7],[5.64,5.9,62,293.7],[5.95,6.22,62,293.7],[6.25,6.77,62,293.7],[6.82,7.37,66,370],[7.38,7.94,66,370],[7.97,8.23,64,329.6],[8.25,8.57,62,293.7],[8.62,9.07,64,329.6]
+];
+const ranges=[[0.24,4.33],[5.06,9.07]];
 const names=["ド","ド♯","レ","レ♯","ミ","ファ","ファ♯","ソ","ラ♭","ラ","シ♭","シ"];
 const $=id=>document.getElementById(id), name=p=>names[p%12], freq=p=>440*2**((p-69)/12);
 let audio,master,loading, buffers=new Map(), voices=[], pos=0, phrase="all", running=false, pending=false, token=0, anchor=0, from=0, rate=1, frame=0;
 const samples=[[60,"C4"],[63,"Ds4"],[66,"Fs4"],[69,"A4"]];
-function events(){return $("tail").checked&&phrase==="all"?[...raw,tail]:raw}
-function bounds(){return phrase==="all"?[0,$("tail").checked?13.68:12.50]:ranges[Number(phrase)]}
+function events(){return raw}
+function bounds(){return phrase==="all"?[0,9.07]:ranges[Number(phrase)]}
 function currentTime(){return running?Math.min(bounds()[1],from+Math.max(0,audio.currentTime-anchor)*rate):pos}
 async function ready(){
  if(!audio){const C=window.AudioContext||window.webkitAudioContext;if(!C)throw Error("音声非対応");audio=new C();master=audio.createGain();master.connect(audio.destination);master.gain.value=Number($("volume").value)*.008}
@@ -40,10 +38,10 @@ async function ready(){
 function stopVoices(){for(const v of voices){try{v.stop()}catch{}}voices=[]}
 function pause(){pos=currentTime();running=false;pending=false;token++;stopVoices();cancelAnimationFrame(frame);$("play").textContent="▶ 再生";draw()}
 function schedule(){
- const end=bounds()[1], mode=$("pitchMode").value;
+ const end=bounds()[1];
  for(const e of events()){
   const [s,f,p,hz]=e;if(f<=from||s>=end)continue;
-  const pitch=mode==="measured"?69+12*Math.log2(hz/440):p;
+  const pitch=p;
   const nearest=samples.reduce((best,x)=>Math.abs(x[0]-pitch)<Math.abs(best[0]-pitch)?x:best);
   const src=audio.createBufferSource(),g=audio.createGain();src.buffer=buffers.get(nearest[0]);
   const ratio=2**((pitch-nearest[0])/12);src.playbackRate.value=ratio;src.connect(g);g.connect(master);
@@ -60,20 +58,19 @@ async function play(){if(running||pending){pause();return}const id=++token;pendi
 function tick(){if(!running)return;pos=currentTime();if(pos>=bounds()[1]-.001){if($("loop").checked){stopVoices();pos=bounds()[0];begin();return}pause();$("audioStatus").textContent="再生完了";return}draw();frame=requestAnimationFrame(tick)}
 function change(restart){const was=running||pending;pause();if(restart&&was)play()}
 function setRange(){const [a,b]=bounds();$("seek").min=a;$("seek").max=b;pos=a;draw()}
-$("play").onclick=play;$("reset").onclick=()=>{pause();setRange()};$("seek").oninput=()=>{pause();pos=Number($("seek").value);draw()};$("speed").onchange=()=>change(true);$("pitchMode").onchange=()=>change(true);
+$("play").onclick=play;$("reset").onclick=()=>{pause();setRange()};$("seek").oninput=()=>{pause();pos=Number($("seek").value);draw()};$("speed").onchange=()=>change(true);
 $("volume").oninput=()=>{if(master)master.gain.setTargetAtTime(Number($("volume").value)*.008,audio.currentTime,.01)};
-$("tail").onchange=()=>{pause();setRange()};
 document.querySelectorAll("[data-phrase]").forEach(b=>b.onclick=()=>{pause();phrase=b.dataset.phrase;document.querySelectorAll("[data-phrase]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));setRange()});
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&(running||pending))pause()});
 const notes=$("notes");let activeSpans=[];let index=0;
-for(let i=0;i<3;i++){const div=document.createElement("div");div.textContent="第"+(i+1)+"：";for(const e of raw.filter(e=>e[0]>=ranges[i][0]&&e[0]<ranges[i][1])){const span=document.createElement("span");span.textContent=name(e[2]);span.dataset.index=index++;div.append(span);activeSpans.push(span)}notes.append(div)}
+for(let i=0;i<ranges.length;i++){const div=document.createElement("div");div.textContent="第"+(i+1)+"：";for(const e of raw.filter(e=>e[0]>=ranges[i][0]&&e[0]<ranges[i][1])){const span=document.createElement("span");span.textContent=name(e[2]);span.dataset.index=index++;div.append(span);activeSpans.push(span)}notes.append(div)}
 const canvas=$("roll"),ctx=canvas.getContext("2d"),white=[60,62,64,65,67,69,71,72],black=[61,63,66,68,70],keyW=canvas.width/white.length,hit=180;
 function center(p){const w=white.indexOf(p);return w>=0?(w+.5)*keyW:white.filter(x=>x<p).length*keyW}
 function write(t,x,y,color,size){ctx.fillStyle=color;ctx.font="bold "+size+"px system-ui";ctx.textAlign="center";ctx.fillText(t,x,y)}
 function draw(){
  const [a,b]=bounds(), t=currentTime(), es=events(), active=es.find(e=>e[0]<=t&&t<e[1]);
  $("time").textContent=t.toFixed(2)+" / "+b.toFixed(2)+" 秒";$("seek").value=t;
- $("current").textContent=active?name(active[2])+"（"+($("pitchMode").value==="measured"?active[3].toFixed(1):freq(active[2]).toFixed(1))+" Hz）":running?"休符":"再生待機中";
+ $("current").textContent=active?name(active[2])+"（"+freq(active[2]).toFixed(1)+" Hz）":running?"休符":"再生待機中";
  activeSpans.forEach((s,i)=>s.classList.toggle("active",raw[i]===active));
  ctx.fillStyle="#111827";ctx.fillRect(0,0,780,270);
  for(let i=0;i<white.length;i++){ctx.fillStyle=i%2?"#243349":"#1e2a3b";ctx.fillRect(i*keyW,0,keyW-2,hit)}
