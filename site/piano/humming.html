@@ -7,29 +7,30 @@
 <body><main>
 <a href="./">既存のピアノ練習へ戻る</a>
 <h1>鼻歌の採譜・ピアノ再生</h1>
-<p>音声解析で検出した24音。元動画と同じ音の順番・発音間隔で、実録ピアノ音源を再生します。</p>
+<p>マイ録音 5.m4a（17.7秒）の再解析版。推定した33音を、録音の発音間隔に合わせて実録ピアノ音源で再生します。</p>
 <div class="controls"><button id="play" class="primary">▶ 再生</button><button id="reset">最初から</button></div>
 <div class="controls"><label for="pitchMode">音程</label><select id="pitchMode"><option value="notes">採譜した音階</option><option value="measured">実測周波数そのまま</option></select></div>
 <div class="controls"><label>速度 <select id="speed"><option value=".5">0.5倍</option><option value=".75">0.75倍</option><option value="1" selected>原速</option><option value="1.25">1.25倍</option></select></label><label><input id="loop" type="checkbox">繰り返す</label></div>
-<div class="phrase" aria-label="再生区間"><button data-phrase="all" aria-pressed="true">全体</button><button data-phrase="0" aria-pressed="false">第1</button><button data-phrase="1" aria-pressed="false">第2</button><button data-phrase="2" aria-pressed="false">第3</button></div>
-<div class="panel"><div class="status" id="current">再生待機中</div><p id="time">0.00 / 12.50 秒</p><canvas id="roll" width="780" height="270" role="img" aria-label="落下する音符と光るピアノ鍵盤"></canvas><label for="seek">再生位置</label><input type="range" id="seek" min="0" max="12.5" step=".01" value="0"><label for="volume">音量</label><input type="range" id="volume" min="0" max="100" value="80"><p class="small" id="audioStatus" role="status">再生を押すとピアノ音源を読み込みます。</p></div>
-<div class="panel"><strong>解析した音階</strong><div id="notes" class="note-list"></div><label class="small"><input id="tail" type="checkbox">13.6秒付近の短いレも含める（鼻歌本編かは不明）</label></div>
+<div class="phrase" aria-label="再生区間"><button data-phrase="all" aria-pressed="true">全体</button><button data-phrase="0" aria-pressed="false">第1</button><button data-phrase="1" aria-pressed="false">第2</button><button data-phrase="2" aria-pressed="false">第3</button><button data-phrase="3" aria-pressed="false">第4</button></div>
+<div class="panel"><div class="status" id="current">再生待機中</div><p id="time">0.00 / 16.44 秒</p><canvas id="roll" width="780" height="270" role="img" aria-label="落下する音符と光るピアノ鍵盤"></canvas><label for="seek">再生位置</label><input type="range" id="seek" min="0" max="16.44" step=".01" value="0"><label for="volume">音量</label><input type="range" id="volume" min="0" max="100" value="80"><p class="small" id="audioStatus" role="status">再生を押すとピアノ音源を読み込みます。</p></div>
+<div class="panel"><strong>解析した音階</strong><div id="notes" class="note-list"></div><p class="small">音階の境目や連続音の区切りは一部推定です。</p></div>
 <p class="small">音階モードは半音に丸めています。実測モードは各発音の代表周波数を再現します（鼻歌特有の音程の揺れまでは再現しません）。</p>
 <p class="footer">実録音源：Salamander Grand Piano / Alexander Holm（<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>）、Tone.js 配布MP3。</p>
 </main><script>
 "use strict";
 const raw=[
-[.24,.74,62,296.1],[.77,1.28,70,473.6],[1.33,1.84,68,413.7],[1.88,2.13,65,358.1],[2.16,2.42,63,319.5],[2.48,3.02,61,285.3],
-[3.67,4.23,62,289.5],[4.25,4.51,62,291.1],[4.56,4.83,62,286.7],[4.86,5.38,62,290.3],[5.43,5.98,66,366.1],[5.99,6.55,66,362.4],[6.58,6.84,63,316.8],[6.86,7.18,62,291.6],[7.23,7.68,64,325.5],
-[8.41,8.92,62,285.9],[8.95,9.25,62,285.3],[9.28,9.60,62,285.1],[9.62,10.13,62,288.3],[10.18,10.77,70,471.2],[10.80,11.37,68,408.2],[11.42,11.65,65,353.1],[11.68,11.98,64,323.2],[12.02,12.50,61,282.3]];
-const tail=[13.58,13.68,62,297];
-const ranges=[[.24,3.02],[3.67,7.68],[8.41,12.50]];
-const names=["ド","ド♯","レ","レ♯","ミ","ファ","ファ♯","ソ","ラ♭","ラ","シ♭","シ"];
+[0.09,0.61,50,145.2],[0.78,1.28,60,256.8],[1.33,1.87,57,220.2],[1.88,2.2,54,187.2],[2.2,2.49,52,160.9],[2.5,3.01,49,140],
+[3.65,4.2,50,144.4],[4.22,4.45,50,144.3],[4.48,4.77,50,144.9],[4.79,5.15,50,142],[5.37,5.85,54,185.7],[5.96,6.44,54,189.1],[6.45,6.71,52,165.2],[6.72,7.11,50,146.8],[7.12,7.58,52,169.1],
+[8.28,8.83,50,143.9],[8.84,9.12,49,140.1],[9.14,9.43,49,140.1],[9.45,9.83,49,139.6],[10,10.4,58,231.5],[10.58,11.1,57,214.8],[11.12,11.37,54,180.9],[11.38,11.73,50,151.5],[11.74,12,47,125.9],
+[12.86,13.1,48,133.8],[13.11,13.39,49,139.4],[13.4,13.68,52,166],[13.69,14.07,50,143.9],[14.08,14.68,54,187.3],[14.75,15.04,52,167.4],[15.05,15.33,50,145.9],[15.34,16,50,144.6],[16.01,16.44,50,146.4]
+];
+const ranges=[[0.09,3.01],[3.65,7.58],[8.28,12],[12.86,16.44]];
+const names=["ド","ド♯","レ","レ♯","ミ","ファ","ファ♯","ソ","ソ♯","ラ","ラ♯","シ"];
 const $=id=>document.getElementById(id), name=p=>names[p%12], freq=p=>440*2**((p-69)/12);
 let audio,master,loading, buffers=new Map(), voices=[], pos=0, phrase="all", running=false, pending=false, token=0, anchor=0, from=0, rate=1, frame=0;
-const samples=[[60,"C4"],[63,"Ds4"],[66,"Fs4"],[69,"A4"]];
-function events(){return $("tail").checked&&phrase==="all"?[...raw,tail]:raw}
-function bounds(){return phrase==="all"?[0,$("tail").checked?13.68:12.50]:ranges[Number(phrase)]}
+const samples=[[48,"C3"],[51,"Ds3"],[54,"Fs3"],[57,"A3"],[60,"C4"]];
+function events(){return raw}
+function bounds(){return phrase==="all"?[0,ranges[ranges.length-1][1]]:ranges[Number(phrase)]}
 function currentTime(){return running?Math.min(bounds()[1],from+Math.max(0,audio.currentTime-anchor)*rate):pos}
 async function ready(){
  if(!audio){const C=window.AudioContext||window.webkitAudioContext;if(!C)throw Error("音声非対応");audio=new C();master=audio.createGain();master.connect(audio.destination);master.gain.value=Number($("volume").value)*.008}
@@ -62,25 +63,24 @@ function change(restart){const was=running||pending;pause();if(restart&&was)play
 function setRange(){const [a,b]=bounds();$("seek").min=a;$("seek").max=b;pos=a;draw()}
 $("play").onclick=play;$("reset").onclick=()=>{pause();setRange()};$("seek").oninput=()=>{pause();pos=Number($("seek").value);draw()};$("speed").onchange=()=>change(true);$("pitchMode").onchange=()=>change(true);
 $("volume").oninput=()=>{if(master)master.gain.setTargetAtTime(Number($("volume").value)*.008,audio.currentTime,.01)};
-$("tail").onchange=()=>{pause();setRange()};
 document.querySelectorAll("[data-phrase]").forEach(b=>b.onclick=()=>{pause();phrase=b.dataset.phrase;document.querySelectorAll("[data-phrase]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));setRange()});
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&(running||pending))pause()});
 const notes=$("notes");let activeSpans=[];let index=0;
-for(let i=0;i<3;i++){const div=document.createElement("div");div.textContent="第"+(i+1)+"：";for(const e of raw.filter(e=>e[0]>=ranges[i][0]&&e[0]<ranges[i][1])){const span=document.createElement("span");span.textContent=name(e[2]);span.dataset.index=index++;div.append(span);activeSpans.push(span)}notes.append(div)}
-const canvas=$("roll"),ctx=canvas.getContext("2d"),white=[60,62,64,65,67,69,71,72],black=[61,63,66,68,70],keyW=canvas.width/white.length,hit=180;
+for(let i=0;i<ranges.length;i++){const div=document.createElement("div");div.textContent="第"+(i+1)+"：";for(const e of raw.filter(e=>e[0]>=ranges[i][0]&&e[0]<ranges[i][1])){const span=document.createElement("span");span.textContent=name(e[2])+(Math.floor(e[2]/12)-1);span.dataset.index=index++;div.append(span);activeSpans.push(span)}notes.append(div)}
+const canvas=$("roll"),ctx=canvas.getContext("2d"),white=[47,48,50,52,53,55,57,59,60],black=[49,51,54,56,58],keyW=canvas.width/white.length,hit=180;
 function center(p){const w=white.indexOf(p);return w>=0?(w+.5)*keyW:white.filter(x=>x<p).length*keyW}
 function write(t,x,y,color,size){ctx.fillStyle=color;ctx.font="bold "+size+"px system-ui";ctx.textAlign="center";ctx.fillText(t,x,y)}
 function draw(){
  const [a,b]=bounds(), t=currentTime(), es=events(), active=es.find(e=>e[0]<=t&&t<e[1]);
  $("time").textContent=t.toFixed(2)+" / "+b.toFixed(2)+" 秒";$("seek").value=t;
- $("current").textContent=active?name(active[2])+"（"+($("pitchMode").value==="measured"?active[3].toFixed(1):freq(active[2]).toFixed(1))+" Hz）":running?"休符":"再生待機中";
+ $("current").textContent=active?name(active[2])+(Math.floor(active[2]/12)-1)+"（"+($("pitchMode").value==="measured"?active[3].toFixed(1):freq(active[2]).toFixed(1))+" Hz）":running?"休符":"再生待機中";
  activeSpans.forEach((s,i)=>s.classList.toggle("active",raw[i]===active));
  ctx.fillStyle="#111827";ctx.fillRect(0,0,780,270);
  for(let i=0;i<white.length;i++){ctx.fillStyle=i%2?"#243349":"#1e2a3b";ctx.fillRect(i*keyW,0,keyW-2,hit)}
  for(const e of es){if(e[1]<t||e[0]>t+2.3||e[0]>=b||e[1]<=a)continue;const y=hit-(Math.min(e[1],b)-t)*80;const bottom=Math.min(hit,hit-(Math.max(e[0],a)-t)*80);const h=bottom-y;if(h<=0)continue;ctx.fillStyle=e===active?"#40a9ff":"#a4d864";ctx.fillRect(center(e[2])-keyW*.24,y,keyW*.48,h);if(h>20)write(name(e[2]),center(e[2]),y+19,"#102030",16)}
  ctx.fillStyle="#ffdf45";ctx.fillRect(0,hit-2,780,4);
- for(const p of white){ctx.fillStyle=active?.[2]===p?"#d7ff75":"#f8f8f8";ctx.fillRect(center(p)-keyW/2,hit+3,keyW-2,87);write(name(p),center(p),257,"#111",21)}
- for(const p of black){ctx.fillStyle=active?.[2]===p?"#d7ff75":"#141820";ctx.fillRect(center(p)-keyW*.29,hit+3,keyW*.58,49);write(name(p),center(p),218,active?.[2]===p?"#111":"#fff",17)}
+ for(const p of white){ctx.fillStyle=active?.[2]===p?"#d7ff75":"#f8f8f8";ctx.fillRect(center(p)-keyW/2,hit+3,keyW-2,87);write(name(p)+(Math.floor(p/12)-1),center(p),257,"#111",21)}
+ for(const p of black){ctx.fillStyle=active?.[2]===p?"#d7ff75":"#141820";ctx.fillRect(center(p)-keyW*.29,hit+3,keyW*.58,49);write(name(p)+(Math.floor(p/12)-1),center(p),218,active?.[2]===p?"#111":"#fff",17)}
 }
 setRange();
 </script></body></html>
