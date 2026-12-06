@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ja">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>鼻歌の採譜・ピアノ再生 | Piano Flow</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10131c;color:#fff;font:18px system-ui,sans-serif}main{max-width:900px;margin:auto;padding:12px}h1{font-size:clamp(24px,5vw,36px);margin:8px 0}p{margin:8px 0;color:#dce5ee}a{color:#a9d6ff}button,select,input{font:inherit}button,select{min-height:52px;color:#fff;background:#242c40;border:2px solid #8795b1;border-radius:10px;padding:8px 14px}button.primary{background:#d7ff75;color:#10131c;font-weight:800;border-color:#d7ff75;flex:1;font-size:24px}button:focus-visible,select:focus-visible,input:focus-visible{outline:4px solid #ffdf45;outline-offset:2px}button:disabled{opacity:.6}.controls{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:12px 0}.controls label{display:flex;gap:8px;align-items:center}.status{font-size:clamp(20px,5vw,30px);font-weight:800;color:#d7ff75}.panel{background:#182235;border:2px solid #8795b1;border-radius:12px;padding:12px;margin:12px 0}canvas{display:block;width:100%;height:auto;border-radius:8px;background:#111827}input[type=range]{accent-color:#d7ff75;min-height:36px;width:100%}.small{font-size:16px}.phrase{display:flex;gap:8px;flex-wrap:wrap}.phrase button{flex:1;min-width:100px}button[aria-pressed=true]{background:#354c74;border-color:#d7ff75}.note-list{font-size:20px;line-height:1.6;overflow-wrap:anywhere}.note-list span{display:inline-block;padding:2px 6px;border-radius:4px}.note-list .active{background:#1379ff;color:white}#time{font-variant-numeric:tabular-nums}#pitchMode{width:auto;max-width:100%}.footer{font-size:14px;color:#b6c2d8}
+</style></head>
+<body><main>
+<a href="./">既存のピアノ練習へ戻る</a>
+<h1>鼻歌の採譜・ピアノ再生</h1>
+<p>音声解析で検出した24音。元動画と同じ音の順番・発音間隔で、実録ピアノ音源を再生します。</p>
+<div class="controls"><button id="play" class="primary">▶ 再生</button><button id="reset">最初から</button></div>
+<div class="controls"><label for="pitchMode">音程</label><select id="pitchMode"><option value="notes">採譜した音階</option><option value="measured">実測周波数そのまま</option></select></div>
+<div class="controls"><label>速度 <select id="speed"><option value=".5">0.5倍</option><option value=".75">0.75倍</option><option value="1" selected>原速</option><option value="1.25">1.25倍</option></select></label><label><input id="loop" type="checkbox">繰り返す</label></div>
+<div class="phrase" aria-label="再生区間"><button data-phrase="all" aria-pressed="true">全体</button><button data-phrase="0" aria-pressed="false">第1</button><button data-phrase="1" aria-pressed="false">第2</button><button data-phrase="2" aria-pressed="false">第3</button></div>
+<div class="panel"><div class="status" id="current">再生待機中</div><p id="time">0.00 / 12.50 秒</p><canvas id="roll" width="780" height="270" role="img" aria-label="落下する音符と光るピアノ鍵盤"></canvas><label for="seek">再生位置</label><input type="range" id="seek" min="0" max="12.5" step=".01" value="0"><label for="volume">音量</label><input type="range" id="volume" min="0" max="100" value="80"><p class="small" id="audioStatus" role="status">再生を押すとピアノ音源を読み込みます。</p></div>
+<div class="panel"><strong>解析した音階</strong><div id="notes" class="note-list"></div><label class="small"><input id="tail" type="checkbox">13.6秒付近の短いレも含める（鼻歌本編かは不明）</label></div>
+<p class="small">音階モードは半音に丸めています。実測モードは各発音の代表周波数を再現します（鼻歌特有の音程の揺れまでは再現しません）。</p>
+<p class="footer">実録音源：Salamander Grand Piano / Alexander Holm（<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>）、Tone.js 配布MP3。</p>
+</main><script>
+"use strict";
+const raw=[
+[.24,.74,62,296.1],[.77,1.28,70,473.6],[1.33,1.84,68,413.7],[1.88,2.13,65,358.1],[2.16,2.42,63,319.5],[2.48,3.02,61,285.3],
+[3.67,4.23,62,289.5],[4.25,4.51,62,291.1],[4.56,4.83,62,286.7],[4.86,5.38,62,290.3],[5.43,5.98,66,366.1],[5.99,6.55,66,362.4],[6.58,6.84,63,316.8],[6.86,7.18,62,291.6],[7.23,7.68,64,325.5],
+[8.41,8.92,62,285.9],[8.95,9.25,62,285.3],[9.28,9.60,62,285.1],[9.62,10.13,62,288.3],[10.18,10.77,70,471.2],[10.80,11.37,68,408.2],[11.42,11.65,65,353.1],[11.68,11.98,64,323.2],[12.02,12.50,61,282.3]];
+const tail=[13.58,13.68,62,297];
+const ranges=[[.24,3.02],[3.67,7.68],[8.41,12.50]];
+const names=["ド","ド♯","レ","レ♯","ミ","ファ","ファ♯","ソ","ラ♭","ラ","シ♭","シ"];
+const $=id=>document.getElementById(id), name=p=>names[p%12], freq=p=>440*2**((p-69)/12);
+let audio,master,loading, buffers=new Map(), voices=[], pos=0, phrase="all", running=false, pending=false, token=0, anchor=0, from=0, rate=1, frame=0;
+const samples=[[60,"C4"],[63,"Ds4"],[66,"Fs4"],[69,"A4"]];
+function events(){return $("tail").checked&&phrase==="all"?[...raw,tail]:raw}
+function bounds(){return phrase==="all"?[0,$("tail").checked?13.68:12.50]:ranges[Number(phrase)]}
+function currentTime(){return running?Math.min(bounds()[1],from+Math.max(0,audio.currentTime-anchor)*rate):pos}
+async function ready(){
+ if(!audio){const C=window.AudioContext||window.webkitAudioContext;if(!C)throw Error("音声非対応");audio=new C();master=audio.createGain();master.connect(audio.destination);master.gain.value=Number($("volume").value)*.008}
+ const resume=audio.resume();
+ if(buffers.size!==samples.length&&!loading){loading=Promise.all(samples.map(async([p,n])=>{if(buffers.has(p))return;const res=await fetch("./samples/"+n+".mp3");if(!res.ok)throw Error(n+" HTTP "+res.status);buffers.set(p,await audio.decodeAudioData(await res.arrayBuffer()))})).finally(()=>loading=null)}
+ await Promise.all([resume,loading]);if(audio.state!=="running")throw Error("ブラウザが音声再生を許可していません");
+}
+function stopVoices(){for(const v of voices){try{v.stop()}catch{}}voices=[]}
+function pause(){pos=currentTime();running=false;pending=false;token++;stopVoices();cancelAnimationFrame(frame);$("play").textContent="▶ 再生";draw()}
+function schedule(){
+ const end=bounds()[1], mode=$("pitchMode").value;
+ for(const e of events()){
+  const [s,f,p,hz]=e;if(f<=from||s>=end)continue;
+  const pitch=mode==="measured"?69+12*Math.log2(hz/440):p;
+  const nearest=samples.reduce((best,x)=>Math.abs(x[0]-pitch)<Math.abs(best[0]-pitch)?x:best);
+  const src=audio.createBufferSource(),g=audio.createGain();src.buffer=buffers.get(nearest[0]);
+  const ratio=2**((pitch-nearest[0])/12);src.playbackRate.value=ratio;src.connect(g);g.connect(master);
+  const start=anchor+Math.max(0,s-from)/rate, duration=(Math.min(f,end)-Math.max(s,from))/rate;
+  const offset=Math.max(0,from-s)/rate*ratio;
+  if(offset>=src.buffer.duration||duration<=0)continue;
+  const release=Math.min(.075,duration*.4),peak=.8;
+  g.gain.setValueAtTime(0,start);g.gain.linearRampToValueAtTime(peak,start+Math.min(.008,duration*.15));g.gain.setValueAtTime(peak,start+duration);g.gain.linearRampToValueAtTime(0,start+duration+release);
+  src.start(start,offset);src.stop(start+duration+release+.005);voices.push(src);src.onended=()=>{src.disconnect();g.disconnect()};
+ }
+}
+function begin(){const [a,b]=bounds();if(pos>=b||pos<a)pos=a;from=pos;rate=Number($("speed").value);anchor=audio.currentTime+.06;running=true;pending=false;schedule();$("play").textContent="Ⅱ 一時停止";$("audioStatus").textContent="実録ピアノ音源：再生中";tick()}
+async function play(){if(running||pending){pause();return}const id=++token;pending=true;$("play").textContent="読込中／取消";$("audioStatus").textContent="ピアノ音源を準備中…";try{await ready();if(id===token)begin()}catch(e){if(id===token){pause();$("audioStatus").textContent="音声エラー："+e.message+"。もう一度再生してください。"}}}
+function tick(){if(!running)return;pos=currentTime();if(pos>=bounds()[1]-.001){if($("loop").checked){stopVoices();pos=bounds()[0];begin();return}pause();$("audioStatus").textContent="再生完了";return}draw();frame=requestAnimationFrame(tick)}
+function change(restart){const was=running||pending;pause();if(restart&&was)play()}
+function setRange(){const [a,b]=bounds();$("seek").min=a;$("seek").max=b;pos=a;draw()}
+$("play").onclick=play;$("reset").onclick=()=>{pause();setRange()};$("seek").oninput=()=>{pause();pos=Number($("seek").value);draw()};$("speed").onchange=()=>change(true);$("pitchMode").onchange=()=>change(true);
+$("volume").oninput=()=>{if(master)master.gain.setTargetAtTime(Number($("volume").value)*.008,audio.currentTime,.01)};
+$("tail").onchange=()=>{pause();setRange()};
+document.querySelectorAll("[data-phrase]").forEach(b=>b.onclick=()=>{pause();phrase=b.dataset.phrase;document.querySelectorAll("[data-phrase]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));setRange()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&(running||pending))pause()});
+const notes=$("notes");let activeSpans=[];let index=0;
+for(let i=0;i<3;i++){const div=document.createElement("div");div.textContent="第"+(i+1)+"：";for(const e of raw.filter(e=>e[0]>=ranges[i][0]&&e[0]<ranges[i][1])){const span=document.createElement("span");span.textContent=name(e[2]);span.dataset.index=index++;div.append(span);activeSpans.push(span)}notes.append(div)}
+const canvas=$("roll"),ctx=canvas.getContext("2d"),white=[60,62,64,65,67,69,71,72],black=[61,63,66,68,70],keyW=canvas.width/white.length,hit=180;
+function center(p){const w=white.indexOf(p);return w>=0?(w+.5)*keyW:white.filter(x=>x<p).length*keyW}
+function write(t,x,y,color,size){ctx.fillStyle=color;ctx.font="bold "+size+"px system-ui";ctx.textAlign="center";ctx.fillText(t,x,y)}
+function draw(){
+ const [a,b]=bounds(), t=currentTime(), es=events(), active=es.find(e=>e[0]<=t&&t<e[1]);
+ $("time").textContent=t.toFixed(2)+" / "+b.toFixed(2)+" 秒";$("seek").value=t;
+ $("current").textContent=active?name(active[2])+"（"+($("pitchMode").value==="measured"?active[3].toFixed(1):freq(active[2]).toFixed(1))+" Hz）":running?"休符":"再生待機中";
+ activeSpans.forEach((s,i)=>s.classList.toggle("active",raw[i]===active));
+ ctx.fillStyle="#111827";ctx.fillRect(0,0,780,270);
+ for(let i=0;i<white.length;i++){ctx.fillStyle=i%2?"#243349":"#1e2a3b";ctx.fillRect(i*keyW,0,keyW-2,hit)}
+ for(const e of es){if(e[1]<t||e[0]>t+2.3||e[0]>=b||e[1]<=a)continue;const y=hit-(Math.min(e[1],b)-t)*80;const bottom=Math.min(hit,hit-(Math.max(e[0],a)-t)*80);const h=bottom-y;if(h<=0)continue;ctx.fillStyle=e===active?"#40a9ff":"#a4d864";ctx.fillRect(center(e[2])-keyW*.24,y,keyW*.48,h);if(h>20)write(name(e[2]),center(e[2]),y+19,"#102030",16)}
+ ctx.fillStyle="#ffdf45";ctx.fillRect(0,hit-2,780,4);
+ for(const p of white){ctx.fillStyle=active?.[2]===p?"#d7ff75":"#f8f8f8";ctx.fillRect(center(p)-keyW/2,hit+3,keyW-2,87);write(name(p),center(p),257,"#111",21)}
+ for(const p of black){ctx.fillStyle=active?.[2]===p?"#d7ff75":"#141820";ctx.fillRect(center(p)-keyW*.29,hit+3,keyW*.58,49);write(name(p),center(p),218,active?.[2]===p?"#111":"#fff",17)}
+}
+setRange();
+</script></body></html>
