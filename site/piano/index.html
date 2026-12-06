@@ -5,6 +5,7 @@
 .gesture-feedback{position:absolute;top:22%;left:50%;transform:translateX(-50%);padding:12px 20px;border:2px solid #ffdf45;border-radius:12px;background:#10131cf2;color:#fff;font-size:clamp(19px,4vw,32px);font-weight:800;pointer-events:none;white-space:nowrap}.gesture-feedback[hidden]{display:none}
 </style></head><body><main>
 <h1>ピアノ練習 Piano Flow</h1><p>実録ピアノ音源版 v2.1（五線譜・再生位置表示）</p><p>Luna say maybe・主旋律重視の練習版（第31〜45小節）</p>
+<div class="controls"><a class="piano-analysis-link" href="./humming.html" style="display:inline-block;background:#d7ff75;color:#10131c;font-weight:800;padding:12px 16px;border-radius:9px">鼻歌の採譜・ピアノ再生</a></div>
 <div class="controls"><button id="play" class="primary" type="button">▶ 再生</button><button id="reset" type="button">最初から</button><button id="prev" type="button">前の小節</button><button id="next" type="button">次の小節</button>
 <label>速度 <select id="speed"><option value="40">40 BPM</option><option value="60" selected>60 BPM</option><option value="80">80 BPM</option><option value="100">100 BPM</option><option value="123">123 BPM</option><option value="139">139 BPM（添付音声の推定テンポ）</option></select></label>
 <label>練習 <select id="section"><option value="all">全15小節</option><option value="0">31〜32</option><option value="1">33〜34</option><option value="2">35〜36</option><option value="3">37〜38</option><option value="4">39〜40</option><option value="5">41〜42</option><option value="6">43〜44</option><option value="7">45</option></select></label><button id="loop" type="button" aria-pressed="true">ループ ON</button>
